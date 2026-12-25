@@ -33,6 +33,7 @@ const AUDIO_EXTENSIONS = ['.mp3', '.m4a']
 
 // Embedded per-track artwork is written here, so each track can show its own cover.
 const ARTWORK_DIR = './public/metadata/artwork'
+const SOUNDCLOUD_LINKS_FILE = './scripts/soundcloud-links.json'
 const ARTWORK_EXTENSIONS = {
   'image/jpeg': 'jpg',
   'image/jpg': 'jpg',
@@ -152,6 +153,35 @@ async function generateWaveform(filePath, trackId, samples = 500) {
  * GitHub converts spaces to dots and strips some punctuation, including
  * parentheses and commas
  */
+function isValidSoundcloudUrl(value) {
+  if (typeof value !== 'string' || !value.startsWith('https://soundcloud.com/')) return false
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' && (url.hostname === 'soundcloud.com' || url.hostname === 'www.soundcloud.com')
+  } catch {
+    return false
+  }
+}
+
+/** Optional map managed by suno-workflow: { "Album/filename": "https://soundcloud.com/..." }. */
+async function loadSoundcloudLinks() {
+  try {
+    const raw = JSON.parse(await fs.readFile(SOUNDCLOUD_LINKS_FILE, 'utf8'))
+    const links = raw?.links && typeof raw.links === 'object' ? raw.links : {}
+    const valid = {}
+    for (const [key, url] of Object.entries(links)) {
+      if (isValidSoundcloudUrl(url)) valid[key] = url
+      else console.warn(`⚠️  Ignoring invalid SoundCloud link for ${key}: ${url}`)
+    }
+    return valid
+  } catch (error) {
+    if (error.code !== 'ENOENT') {
+      console.warn(`⚠️  Could not read ${SOUNDCLOUD_LINKS_FILE}: ${error.message}`)
+    }
+    return {}
+  }
+}
+
 function normalizeAssetName(filename) {
   return filename
     .toLowerCase()
@@ -427,6 +457,8 @@ async function generateManifest() {
 
   const albumsWithoutArtwork = []
   const skippedFiles = []
+  const soundcloudLinks = await loadSoundcloudLinks()
+  const usedSoundcloudLinks = new Set()
 
   try {
     // Read albums directory
@@ -542,13 +574,18 @@ async function generateManifest() {
         waveforms[metadata.id] = waveformData
 
         // Add track to manifest
-        tracks.push({
+        const soundcloudKey = `${albumDir}/${audioFile}`
+        const soundcloudUrl = soundcloudLinks[soundcloudKey]
+        if (soundcloudUrl) usedSoundcloudLinks.add(soundcloudKey)
+        const track = {
           ...metadata,
           url: wrapWithCorsProxy(audioUrl),
           artwork: embeddedArtworkUrl || wrapWithCorsProxy(artworkUrl),
           albumArtwork: wrapWithCorsProxy(artworkUrl),
           waveform: `${CONFIG.basePath}/metadata/waveforms/${metadata.id}.json`
-        })
+        }
+        if (soundcloudUrl) track.soundcloudUrl = soundcloudUrl
+        tracks.push(track)
 
         console.log(`    ✅ Completed`)
       }
@@ -607,6 +644,12 @@ async function generateManifest() {
         console.log(`   • ${name}`)
       }
       console.log(`   Add a .jpg, .jpeg, .png, or .webp file to each album folder and re-run generate to include artwork.\n`)
+    }
+
+    const unusedSoundcloudLinks = Object.keys(soundcloudLinks).filter((key) => !usedSoundcloudLinks.has(key))
+    if (unusedSoundcloudLinks.length > 0) {
+      console.log(`\n⚠️  SoundCloud links with no matching album track (${unusedSoundcloudLinks.length}):`)
+      for (const key of unusedSoundcloudLinks) console.log(`   • ${key}`)
     }
 
     if (skippedFiles.length > 0) {

@@ -1,4 +1,4 @@
-import { Play, Pause, Music } from 'lucide-react'
+import { Play, Pause, Music, ExternalLink } from 'lucide-react'
 import { usePlayer } from '../context/PlayerContext'
 import Waveform from './Waveform'
 
@@ -9,7 +9,7 @@ const formatTime = (seconds) => {
   return `${mins}:${secs.toString().padStart(2, '0')}`
 }
 
-const TrackItem = ({ track, playlist, waveformData }) => {
+const TrackItem = ({ track, playlist, waveformData, showAlbum = false }) => {
   const { currentTrack, isPlaying, playTrack, togglePlay, progress, duration, seek } = usePlayer()
   const isCurrentTrack = currentTrack?.id === track.id
 
@@ -52,12 +52,29 @@ const TrackItem = ({ track, playlist, waveformData }) => {
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between mb-1">
             <div className="min-w-0 flex-1">
-              <h4 className={`font-semibold text-xs sm:text-sm truncate transition-colors ${
-                isCurrentTrack ? 'text-soundcloud-orange' : 'text-white group-hover:text-soundcloud-orange'
-              }`}>
-                {track.title}
-              </h4>
-              <p className="text-[10px] sm:text-xs text-gray-400 truncate">{track.artist}</p>
+              <div className="flex items-center gap-2 min-w-0">
+                <h4 className={`font-semibold text-xs sm:text-sm truncate transition-colors ${
+                  isCurrentTrack ? 'text-soundcloud-orange' : 'text-white group-hover:text-soundcloud-orange'
+                }`}>
+                  {track.title}
+                </h4>
+                {track.soundcloudUrl && (
+                  <a
+                    href={track.soundcloudUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    title="Also available on SoundCloud (opens in a new tab)"
+                    className="inline-flex flex-shrink-0 items-center gap-1 rounded-full border border-soundcloud-orange/50 bg-soundcloud-orange/10 px-2 py-0.5 text-[10px] font-medium text-soundcloud-orange hover:bg-soundcloud-orange/20 transition-colors"
+                  >
+                    <span className="hidden sm:inline">Also on </span>SoundCloud
+                    <ExternalLink size={9} />
+                  </a>
+                )}
+              </div>
+              <p className="text-[10px] sm:text-xs text-gray-400 truncate">
+                {track.artist}{showAlbum && track.album ? ` · ${track.album}` : ''}
+              </p>
             </div>
             <span className="text-[10px] sm:text-xs text-gray-400 ml-2 flex-shrink-0">
               {formatTime(track.duration)}
@@ -98,7 +115,7 @@ const TrackItem = ({ track, playlist, waveformData }) => {
   )
 }
 
-const TrackList = ({ tracks, waveforms = {} }) => {
+const TrackList = ({ tracks, waveforms = {}, showAlbum = false }) => {
   if (!tracks || tracks.length === 0) {
     return (
       <div className="text-center py-12 text-gray-400">
@@ -115,6 +132,7 @@ const TrackList = ({ tracks, waveforms = {} }) => {
           track={track} 
           playlist={tracks}
           waveformData={waveforms[track.id]}
+          showAlbum={showAlbum}
         />
       ))}
     </div>

@@ -103,6 +103,10 @@ When a file has no embedded picture (or the format is unsupported), the track fa
 
 `artwork` is the track's own picture; album pages and album cards must use `albumArtwork`, which always points at the cover file in the album folder.
 
+### SoundCloud links and virtual collections
+
+`suno-workflow` writes `scripts/soundcloud-links.json`, keyed by `Album/filename`, from verified live SoundCloud evidence. `generate-manifest.js` validates those URLs and copies them onto matching tracks as optional `soundcloudUrl` in `tracks.json`. Tracks without a link omit the field. The site shows an **Also on SoundCloud** link only when the field is present, and the **Also on SoundCloud** / **Unjazz Only** virtual collections are derived from it in `src/lib/virtualCollections.js` (with text-only covers marked superscript `virtual`; they are not real albums).
+
 ### Test albums
 
 Albums whose name starts with `test-` are still generated and published, but hidden from the rendered site. Append `?test-albums=true` to any URL to show them (e.g. `/unjazz/?test-albums=true` or `/unjazz/album/test-album?test-albums=true`). The filter lives in `src/lib/testAlbums.js` and is applied in `Home.jsx` and `Album.jsx`.
