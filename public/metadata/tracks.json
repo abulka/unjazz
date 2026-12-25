@@ -76,6 +76,21 @@
       "waveform": "/unjazz/metadata/waveforms/junglist01---bio-vocal.json"
     },
     {
+      "id": "iii5-artjam---footy-2005-day-01-(bore,-edit)",
+      "title": "Footy 2005",
+      "artist": "Unjazz (Andy Bulka)",
+      "album": "Indulge",
+      "albumDescription": "",
+      "duration": 576.264,
+      "filename": "iii5 artjam - footy 2005 day 01 (bore, Edit).mp3",
+      "format": "mp3",
+      "trackNumber": 0,
+      "url": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2FIndulge-iii5.artjam.-.footy.2005.day.01.bore.Edit.mp3",
+      "artwork": "/unjazz/metadata/artwork/ac76de76488ec152.jpg",
+      "albumArtwork": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2FIndulge-cover.jpg",
+      "waveform": "/unjazz/metadata/waveforms/iii5-artjam---footy-2005-day-01-(bore,-edit).json"
+    },
+    {
       "id": "2026-01-25-sunday-(biopsychill-2)-b",
       "title": "Sunday Biopsychill",
       "artist": "Unjazz (Andy Bulka)",
