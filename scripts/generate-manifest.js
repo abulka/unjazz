@@ -156,7 +156,7 @@ function normalizeAssetName(filename) {
   return filename
     .toLowerCase()
     .replace(/\s+/g, '.')
-    .replace(/[(),]/g, '')
+    .replace(/[(),…]/g, '')
 }
 
 /**
