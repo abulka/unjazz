@@ -95,6 +95,21 @@
       "waveform": "/unjazz/metadata/waveforms/2026-08-28-iii5-artjam---truck-x-2026-07-27-two-days-(mashup)-(edit)-mastered.json"
     },
     {
+      "id": "26-5-iii5-artjam---note-disco-(later-is-good)-(edit)-mastered",
+      "title": "Note Disco",
+      "artist": "Unjazz (Andy Bulka)",
+      "album": "Indulge",
+      "albumDescription": "",
+      "duration": 438.432,
+      "filename": "26-5 iii5 artjam - Note Disco (later is good) (Edit) Mastered.mp3",
+      "format": "mp3",
+      "trackNumber": 0,
+      "url": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2FIndulge-26-5.iii5.artjam.-.Note.Disco.later.is.good.Edit.Mastered.mp3",
+      "artwork": "/unjazz/metadata/artwork/ae5362d12b8e5580.jpg",
+      "albumArtwork": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2FIndulge-cover.jpg",
+      "waveform": "/unjazz/metadata/waveforms/26-5-iii5-artjam---note-disco-(later-is-good)-(edit)-mastered.json"
+    },
+    {
       "id": "iii5-artjam---footy-2005-day-01-(bore,-edit)",
       "title": "Footy 2005",
       "artist": "Unjazz (Andy Bulka)",
