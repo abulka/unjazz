@@ -80,6 +80,21 @@
       "soundcloudUrl": "https://soundcloud.com/unjazz/junglist-culture"
     },
     {
+      "id": "2026-08-28-iii5-artjam---truck-x-2026-07-27-two-days-(mashup)-(edit)-mastered",
+      "title": "Truck Two Days",
+      "artist": "Unjazz (Andy Bulka)",
+      "album": "Indulge",
+      "albumDescription": "",
+      "duration": 811.848,
+      "filename": "2026-08-28 iii5 artjam - truck x 2026-07-27 two days (Mashup) (Edit) Mastered.mp3",
+      "format": "mp3",
+      "trackNumber": 0,
+      "url": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2FIndulge-2026-08-28.iii5.artjam.-.truck.x.2026-07-27.two.days.Mashup.Edit.Mastered.mp3",
+      "artwork": "/unjazz/metadata/artwork/25d1beab17cbff55.jpg",
+      "albumArtwork": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2FIndulge-cover.jpg",
+      "waveform": "/unjazz/metadata/waveforms/2026-08-28-iii5-artjam---truck-x-2026-07-27-two-days-(mashup)-(edit)-mastered.json"
+    },
+    {
       "id": "iii5-artjam---footy-2005-day-01-(bore,-edit)",
       "title": "Footy 2005",
       "artist": "Unjazz (Andy Bulka)",
