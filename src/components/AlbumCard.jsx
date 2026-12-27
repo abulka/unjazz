@@ -1,10 +1,14 @@
 import { Link } from 'react-router-dom'
-import { Play, Music } from 'lucide-react'
+import { Play, Music, CheckCircle2 } from 'lucide-react'
 import { usePlayer } from '../context/PlayerContext'
+import { useOffline } from '../context/OfflineContext'
 import { withTestAlbums } from '../lib/testAlbums'
 
 const AlbumCard = ({ album, tracks, showTestAlbums = false }) => {
   const { playTrack } = usePlayer()
+  const { cached } = useOffline()
+  const cachedCount = tracks.filter((track) => cached[track.id]).length
+  const allCached = tracks.length > 0 && cachedCount === tracks.length
 
   const handlePlayAlbum = (e) => {
     e.preventDefault()
@@ -31,6 +35,16 @@ const AlbumCard = ({ album, tracks, showTestAlbums = false }) => {
           </div>
         )}
         
+        {cachedCount > 0 && (
+          <span
+            className="pointer-events-none absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-black/70 px-2 py-1 text-[10px] font-medium text-emerald-300 backdrop-blur-sm"
+            title={`${cachedCount} of ${tracks.length} tracks available offline`}
+          >
+            <CheckCircle2 size={11} />
+            {allCached ? 'Offline' : `${cachedCount}/${tracks.length}`}
+          </span>
+        )}
+
         {/* Play Button Overlay */}
         <div 
           className="absolute inset-0 bg-transparent group-hover:bg-black/40 transition-all flex items-center justify-center"

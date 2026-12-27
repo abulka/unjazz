@@ -1,5 +1,6 @@
 import { usePlayer } from '../context/PlayerContext'
-import { Play, Pause, SkipForward, SkipBack, Volume2 } from 'lucide-react'
+import { useOffline } from '../context/OfflineContext'
+import { Play, Pause, SkipForward, SkipBack, Volume2, CheckCircle2 } from 'lucide-react'
 
 const formatTime = (seconds) => {
   if (!seconds || isNaN(seconds)) return '0:00'
@@ -15,12 +16,14 @@ const AudioPlayer = () => {
     progress, 
     duration,
     volume,
+    playbackError,
     togglePlay, 
     seek,
     changeVolume,
     next,
     previous 
   } = usePlayer()
+  const { cached } = useOffline()
 
   if (!currentTrack) return null
 
@@ -39,6 +42,11 @@ const AudioPlayer = () => {
 
   return (
     <div className="fixed bottom-0 left-0 right-0 bg-soundcloud-gray-dark border-t border-soundcloud-gray-medium z-50">
+      {playbackError && (
+        <div className="border-b border-red-900/70 bg-red-950/90 px-4 py-1.5 text-center text-xs text-red-100 sm:text-sm">
+          {playbackError}
+        </div>
+      )}
       <div className="max-w-7xl mx-auto px-4 py-3">
         <div className="flex items-center gap-4">
           {/* Track Info */}
@@ -52,7 +60,16 @@ const AudioPlayer = () => {
             )}
             <div className="min-w-0">
               <div className="text-sm font-semibold truncate">{currentTrack.title}</div>
-              <div className="text-xs text-gray-400 truncate">{currentTrack.artist}</div>
+              <div className="flex items-center gap-1.5 text-xs text-gray-400">
+                <span className="truncate">{currentTrack.artist}</span>
+                {cached[currentTrack.id] && (
+                  <CheckCircle2
+                    size={12}
+                    className="flex-shrink-0 text-emerald-400"
+                    aria-label="Available offline"
+                  />
+                )}
+              </div>
             </div>
           </div>
 

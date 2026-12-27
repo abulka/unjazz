@@ -14,7 +14,8 @@
       "artwork": "/unjazz/metadata/artwork/e05dbe684ec8a9dc.jpg",
       "albumArtwork": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2FCulture-Gemini_Generated_Image_203pmc203pmc203p.png",
       "waveform": "/unjazz/metadata/waveforms/blackout---prog.json",
-      "soundcloudUrl": "https://soundcloud.com/unjazz/blackout"
+      "soundcloudUrl": "https://soundcloud.com/unjazz/blackout",
+      "size": 3024251
     },
     {
       "id": "unjazz-seven---prog-quartal",
@@ -29,7 +30,8 @@
       "url": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2FCulture-Unjazz.Seven.-.prog.Quartal.mp3",
       "artwork": "/unjazz/metadata/artwork/bf8f9223e876fe87.jpg",
       "albumArtwork": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2FCulture-Gemini_Generated_Image_203pmc203pmc203p.png",
-      "waveform": "/unjazz/metadata/waveforms/unjazz-seven---prog-quartal.json"
+      "waveform": "/unjazz/metadata/waveforms/unjazz-seven---prog-quartal.json",
+      "size": 7110641
     },
     {
       "id": "ventricular---a7---(60s)",
@@ -45,7 +47,8 @@
       "artwork": "/unjazz/metadata/artwork/1e286b4a76251d67.jpg",
       "albumArtwork": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2FCulture-Gemini_Generated_Image_203pmc203pmc203p.png",
       "waveform": "/unjazz/metadata/waveforms/ventricular---a7---(60s).json",
-      "soundcloudUrl": "https://soundcloud.com/unjazz/ventricular-60s"
+      "soundcloudUrl": "https://soundcloud.com/unjazz/ventricular-60s",
+      "size": 3569491
     },
     {
       "id": "weapons-check1",
@@ -61,7 +64,8 @@
       "artwork": "/unjazz/metadata/artwork/51e8f3445862bc47.jpg",
       "albumArtwork": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2FCulture-Gemini_Generated_Image_203pmc203pmc203p.png",
       "waveform": "/unjazz/metadata/waveforms/weapons-check1.json",
-      "soundcloudUrl": "https://soundcloud.com/unjazz/weapons-check1"
+      "soundcloudUrl": "https://soundcloud.com/unjazz/weapons-check1",
+      "size": 7528361
     },
     {
       "id": "junglist01---bio-vocal",
@@ -77,7 +81,8 @@
       "artwork": "/unjazz/metadata/artwork/db7a3dc8633127a3.jpg",
       "albumArtwork": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2FCulture-Gemini_Generated_Image_203pmc203pmc203p.png",
       "waveform": "/unjazz/metadata/waveforms/junglist01---bio-vocal.json",
-      "soundcloudUrl": "https://soundcloud.com/unjazz/junglist-culture"
+      "soundcloudUrl": "https://soundcloud.com/unjazz/junglist-culture",
+      "size": 9108417
     },
     {
       "id": "2026-08-28-iii5-artjam---truck-x-2026-07-27-two-days-(mashup)-(edit)-mastered",
@@ -92,7 +97,8 @@
       "url": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2FIndulge-2026-08-28.iii5.artjam.-.truck.x.2026-07-27.two.days.Mashup.Edit.Mastered.mp3",
       "artwork": "/unjazz/metadata/artwork/25d1beab17cbff55.jpg",
       "albumArtwork": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2FIndulge-cover.jpg",
-      "waveform": "/unjazz/metadata/waveforms/2026-08-28-iii5-artjam---truck-x-2026-07-27-two-days-(mashup)-(edit)-mastered.json"
+      "waveform": "/unjazz/metadata/waveforms/2026-08-28-iii5-artjam---truck-x-2026-07-27-two-days-(mashup)-(edit)-mastered.json",
+      "size": 16251867
     },
     {
       "id": "26-5-iii5-artjam---note-disco-(later-is-good)-(edit)-mastered",
@@ -107,7 +113,8 @@
       "url": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2FIndulge-26-5.iii5.artjam.-.Note.Disco.later.is.good.Edit.Mastered.mp3",
       "artwork": "/unjazz/metadata/artwork/ae5362d12b8e5580.jpg",
       "albumArtwork": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2FIndulge-cover.jpg",
-      "waveform": "/unjazz/metadata/waveforms/26-5-iii5-artjam---note-disco-(later-is-good)-(edit)-mastered.json"
+      "waveform": "/unjazz/metadata/waveforms/26-5-iii5-artjam---note-disco-(later-is-good)-(edit)-mastered.json",
+      "size": 9082103
     },
     {
       "id": "iii5-artjam---footy-2005-day-01-(bore,-edit)",
@@ -122,7 +129,8 @@
       "url": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2FIndulge-iii5.artjam.-.footy.2005.day.01.bore.Edit.mp3",
       "artwork": "/unjazz/metadata/artwork/ac76de76488ec152.jpg",
       "albumArtwork": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2FIndulge-cover.jpg",
-      "waveform": "/unjazz/metadata/waveforms/iii5-artjam---footy-2005-day-01-(bore,-edit).json"
+      "waveform": "/unjazz/metadata/waveforms/iii5-artjam---footy-2005-day-01-(bore,-edit).json",
+      "size": 14028108
     },
     {
       "id": "2026-01-25-sunday-(biopsychill-2)-b",
@@ -137,7 +145,8 @@
       "url": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2FSummer.Vibes-2026-01-25.sunday.Biopsychill.2.B.mp3",
       "artwork": "/unjazz/metadata/artwork/d7a84b51b09b3464.jpg",
       "albumArtwork": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2FSummer.Vibes-cover-.DSC00346.png",
-      "waveform": "/unjazz/metadata/waveforms/2026-01-25-sunday-(biopsychill-2)-b.json"
+      "waveform": "/unjazz/metadata/waveforms/2026-01-25-sunday-(biopsychill-2)-b.json",
+      "size": 8576438
     },
     {
       "id": "2026-02-04-retrosynth---quartal---c",
@@ -152,7 +161,8 @@
       "url": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2FSummer.Vibes-2026-02-04.retrosynth.-.Quartal.-.C.mp3",
       "artwork": "/unjazz/metadata/artwork/326c0d55ea8952c4.jpg",
       "albumArtwork": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2FSummer.Vibes-cover-.DSC00346.png",
-      "waveform": "/unjazz/metadata/waveforms/2026-02-04-retrosynth---quartal---c.json"
+      "waveform": "/unjazz/metadata/waveforms/2026-02-04-retrosynth---quartal---c.json",
+      "size": 5598706
     },
     {
       "id": "2026-06-28-art-3vocals---stage---best",
@@ -168,7 +178,8 @@
       "artwork": "/unjazz/metadata/artwork/be5716d4261bbdee.jpg",
       "albumArtwork": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2FSummer.Vibes-cover-.DSC00346.png",
       "waveform": "/unjazz/metadata/waveforms/2026-06-28-art-3vocals---stage---best.json",
-      "soundcloudUrl": "https://soundcloud.com/unjazz/stage"
+      "soundcloudUrl": "https://soundcloud.com/unjazz/stage",
+      "size": 6465615
     },
     {
       "id": "2026-06-30-art-femvocals---full-on-b",
@@ -183,7 +194,8 @@
       "url": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2FSummer.Vibes-2026-06-30.art.femVOCALS.-.full.on.B.mp3",
       "artwork": "/unjazz/metadata/artwork/406aaa564923f68d.jpg",
       "albumArtwork": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2FSummer.Vibes-cover-.DSC00346.png",
-      "waveform": "/unjazz/metadata/waveforms/2026-06-30-art-femvocals---full-on-b.json"
+      "waveform": "/unjazz/metadata/waveforms/2026-06-30-art-femvocals---full-on-b.json",
+      "size": 6416323
     },
     {
       "id": "26-10-iii4-artjam---ark,-i-like-it",
@@ -199,7 +211,8 @@
       "artwork": "/unjazz/metadata/artwork/8bec14cafc33a846.jpg",
       "albumArtwork": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2FSummer.Vibes-cover-.DSC00346.png",
       "waveform": "/unjazz/metadata/waveforms/26-10-iii4-artjam---ark,-i-like-it.json",
-      "soundcloudUrl": "https://soundcloud.com/unjazz/ark"
+      "soundcloudUrl": "https://soundcloud.com/unjazz/ark",
+      "size": 6867447
     },
     {
       "id": "iii5-artjam---long-groovy-blues-jam-with-roland…-x-2026-10-22-ark-(mashup)",
@@ -215,7 +228,8 @@
       "artwork": "/unjazz/metadata/artwork/340f0c6527bb68b2.jpg",
       "albumArtwork": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2FSummer.Vibes-cover-.DSC00346.png",
       "waveform": "/unjazz/metadata/waveforms/iii5-artjam---long-groovy-blues-jam-with-roland…-x-2026-10-22-ark-(mashup).json",
-      "soundcloudUrl": "https://soundcloud.com/unjazz/long-roll"
+      "soundcloudUrl": "https://soundcloud.com/unjazz/long-roll",
+      "size": 5784066
     },
     {
       "id": "2024-09-07-song-building-practice-(60s-70s)",
@@ -230,7 +244,8 @@
       "url": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2Ftest-album-2024-09-07.song.building.practice.60s.70s.mp3",
       "artwork": "/unjazz/metadata/artwork/4625a09b5886a8cc.jpg",
       "albumArtwork": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2Ftest-album-test_cover_space_pair.jpg",
-      "waveform": "/unjazz/metadata/waveforms/2024-09-07-song-building-practice-(60s-70s).json"
+      "waveform": "/unjazz/metadata/waveforms/2024-09-07-song-building-practice-(60s-70s).json",
+      "size": 6090768
     },
     {
       "id": "2025-12-06-stable-audio-2.5---02",
@@ -245,7 +260,8 @@
       "url": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2Ftest-album-2025-12-06.stable-audio-2.5.-.02.mp3",
       "artwork": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2Ftest-album-test_cover_space_pair.jpg",
       "albumArtwork": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2Ftest-album-test_cover_space_pair.jpg",
-      "waveform": "/unjazz/metadata/waveforms/2025-12-06-stable-audio-2.5---02.json"
+      "waveform": "/unjazz/metadata/waveforms/2025-12-06-stable-audio-2.5---02.json",
+      "size": 3041949
     },
     {
       "id": "2025-12-26-faure-libera-me-midi",
@@ -260,7 +276,8 @@
       "url": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2Ftest-album-2025-12-26.Faure.Libera.Me.Midi.mp3",
       "artwork": "/unjazz/metadata/artwork/7932b3579f5e814a.jpg",
       "albumArtwork": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2Ftest-album-test_cover_space_pair.jpg",
-      "waveform": "/unjazz/metadata/waveforms/2025-12-26-faure-libera-me-midi.json"
+      "waveform": "/unjazz/metadata/waveforms/2025-12-26-faure-libera-me-midi.json",
+      "size": 1380258
     },
     {
       "id": "deep-cooking---bass-fragment1",
@@ -275,7 +292,8 @@
       "url": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2Ftest-album-Deep.Cooking.-.bass.fragment1.mp3",
       "artwork": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2Ftest-album-test_cover_space_pair.jpg",
       "albumArtwork": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2Ftest-album-test_cover_space_pair.jpg",
-      "waveform": "/unjazz/metadata/waveforms/deep-cooking---bass-fragment1.json"
+      "waveform": "/unjazz/metadata/waveforms/deep-cooking---bass-fragment1.json",
+      "size": 84848
     },
     {
       "id": "wild-sunflowers---vocal-2",
@@ -291,7 +309,8 @@
       "artwork": "/unjazz/metadata/artwork/7932b3579f5e814a.jpg",
       "albumArtwork": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2Ftest-album-test_cover_space_pair.jpg",
       "waveform": "/unjazz/metadata/waveforms/wild-sunflowers---vocal-2.json",
-      "soundcloudUrl": "https://soundcloud.com/unjazz/wild-sunflowers"
+      "soundcloudUrl": "https://soundcloud.com/unjazz/wild-sunflowers",
+      "size": 5415847
     },
     {
       "id": "stable-audio-2.5---02-(cover)",
@@ -306,7 +325,8 @@
       "url": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2Ftest-album-stable-audio-2.5.-.02.Cover.mp3",
       "artwork": "/unjazz/metadata/artwork/60e83d4c62e6d961.jpg",
       "albumArtwork": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2Ftest-album-test_cover_space_pair.jpg",
-      "waveform": "/unjazz/metadata/waveforms/stable-audio-2.5---02-(cover).json"
+      "waveform": "/unjazz/metadata/waveforms/stable-audio-2.5---02-(cover).json",
+      "size": 7393698
     },
     {
       "id": "2019-12-22-fawlty-won-on-horses---quartal-trimmed-shorter",
@@ -322,7 +342,8 @@
       "artwork": "/unjazz/metadata/artwork/d489569b4913d444.jpg",
       "albumArtwork": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2FWinter.Vibes-winter_vibes_2.png",
       "waveform": "/unjazz/metadata/waveforms/2019-12-22-fawlty-won-on-horses---quartal-trimmed-shorter.json",
-      "soundcloudUrl": "https://soundcloud.com/unjazz/fawlty-won-on-horses"
+      "soundcloudUrl": "https://soundcloud.com/unjazz/fawlty-won-on-horses",
+      "size": 11003671
     },
     {
       "id": "2024-03-01-now-we-are-talking---combined-best1+best2",
@@ -338,7 +359,8 @@
       "artwork": "/unjazz/metadata/artwork/4fcfe522b0deb352.jpg",
       "albumArtwork": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2FWinter.Vibes-winter_vibes_2.png",
       "waveform": "/unjazz/metadata/waveforms/2024-03-01-now-we-are-talking---combined-best1+best2.json",
-      "soundcloudUrl": "https://soundcloud.com/unjazz/2024-03-01-now-we-are-talking"
+      "soundcloudUrl": "https://soundcloud.com/unjazz/2024-03-01-now-we-are-talking",
+      "size": 6291826
     },
     {
       "id": "2024-09-07-song-building-practice-(60s-70s)---intro-removed",
@@ -354,7 +376,8 @@
       "artwork": "/unjazz/metadata/artwork/b5ac174da5331ebf.jpg",
       "albumArtwork": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2FWinter.Vibes-winter_vibes_2.png",
       "waveform": "/unjazz/metadata/waveforms/2024-09-07-song-building-practice-(60s-70s)---intro-removed.json",
-      "soundcloudUrl": "https://soundcloud.com/unjazz/building"
+      "soundcloudUrl": "https://soundcloud.com/unjazz/building",
+      "size": 5729706
     },
     {
       "id": "2026-03-10-car-icc-prog-suno-waves---winner",
@@ -370,7 +393,8 @@
       "artwork": "/unjazz/metadata/artwork/b8d635c60fdc76ae.jpg",
       "albumArtwork": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2FWinter.Vibes-winter_vibes_2.png",
       "waveform": "/unjazz/metadata/waveforms/2026-03-10-car-icc-prog-suno-waves---winner.json",
-      "soundcloudUrl": "https://soundcloud.com/unjazz/car-icc"
+      "soundcloudUrl": "https://soundcloud.com/unjazz/car-icc",
+      "size": 5176587
     },
     {
       "id": "2026-03-12-tel_cdc_march_jobby1---prog---suno-combined",
@@ -386,7 +410,8 @@
       "artwork": "/unjazz/metadata/artwork/371059e9908dee0b.jpg",
       "albumArtwork": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2FWinter.Vibes-winter_vibes_2.png",
       "waveform": "/unjazz/metadata/waveforms/2026-03-12-tel_cdc_march_jobby1---prog---suno-combined.json",
-      "soundcloudUrl": "https://soundcloud.com/unjazz/tel-cdc"
+      "soundcloudUrl": "https://soundcloud.com/unjazz/tel-cdc",
+      "size": 8729679
     },
     {
       "id": "2026-03-14-mansfield-badu2---60s---suno-combined",
@@ -402,7 +427,8 @@
       "artwork": "/unjazz/metadata/artwork/21adff65bf89ffaa.jpg",
       "albumArtwork": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2FWinter.Vibes-winter_vibes_2.png",
       "waveform": "/unjazz/metadata/waveforms/2026-03-14-mansfield-badu2---60s---suno-combined.json",
-      "soundcloudUrl": "https://soundcloud.com/unjazz/mansfield-badu"
+      "soundcloudUrl": "https://soundcloud.com/unjazz/mansfield-badu",
+      "size": 7642772
     },
     {
       "id": "2026-03-20-koala-solo---quartel-suno-combined",
@@ -418,7 +444,8 @@
       "artwork": "/unjazz/metadata/artwork/18efb6d5c94585f3.jpg",
       "albumArtwork": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2FWinter.Vibes-winter_vibes_2.png",
       "waveform": "/unjazz/metadata/waveforms/2026-03-20-koala-solo---quartel-suno-combined.json",
-      "soundcloudUrl": "https://soundcloud.com/unjazz/koala"
+      "soundcloudUrl": "https://soundcloud.com/unjazz/koala",
+      "size": 8888451
     },
     {
       "id": "wow-not-bad1---quartel-insp---extract---prog-+-stoner-+-ori---wow",
@@ -434,7 +461,8 @@
       "artwork": "/unjazz/metadata/artwork/b1e6e1a3a998a6c7.jpg",
       "albumArtwork": "https://unjazz-audio-proxy.abulka.workers.dev/?url=https%3A%2F%2Fgithub.com%2Fabulka%2Funjazz%2Freleases%2Fdownload%2Fv1.0%2FWinter.Vibes-winter_vibes_2.png",
       "waveform": "/unjazz/metadata/waveforms/wow-not-bad1---quartel-insp---extract---prog-+-stoner-+-ori---wow.json",
-      "soundcloudUrl": "https://soundcloud.com/unjazz/wow-not-bad"
+      "soundcloudUrl": "https://soundcloud.com/unjazz/wow-not-bad",
+      "size": 6606354
     }
   ]
 }

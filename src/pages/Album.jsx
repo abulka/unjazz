@@ -1,7 +1,17 @@
 import { useState, useEffect } from 'react'
 import { useParams, useSearchParams, Link } from 'react-router-dom'
-import { ArrowLeft, Music } from 'lucide-react'
+import {
+  ArrowLeft,
+  Music,
+  Download,
+  CheckCircle2,
+  Loader2,
+  Trash2,
+  X,
+} from 'lucide-react'
 import TrackList from '../components/TrackList'
+import { useOffline } from '../context/OfflineContext'
+import { formatBytes } from '../lib/albums'
 import { isTestAlbum, testAlbumsEnabled, withTestAlbums } from '../lib/testAlbums'
 
 const Album = () => {
@@ -12,6 +22,13 @@ const Album = () => {
   const [loading, setLoading] = useState(true)
   const [searchParams] = useSearchParams()
   const showTestAlbums = testAlbumsEnabled(searchParams.toString())
+  const {
+    cached,
+    tasks,
+    downloadAlbum,
+    cancelDownload,
+    deleteAlbum,
+  } = useOffline()
 
   useEffect(() => {
     // Load tracks and filter by album
@@ -74,6 +91,44 @@ const Album = () => {
     )
   }
 
+  const cachedCount = tracks.filter((track) => cached[track.id]).length
+  const allCached = tracks.length > 0 && cachedCount === tracks.length
+  const activeTasks = tracks.filter((track) => {
+    const task = tasks[track.id]
+    return task && (task.state === 'downloading' || task.state === 'queued')
+  })
+  const isDownloading = activeTasks.length > 0
+  const errorTasks = tracks.filter((track) => tasks[track.id]?.state === 'error')
+  const remainingSize = tracks.reduce(
+    (sum, track) => sum + (cached[track.id] ? 0 : Number(track.size) || 0),
+    0,
+  )
+  const totalBytes = tracks.reduce(
+    (sum, track) =>
+      sum + (cached[track.id]?.size || Number(track.size) || 0),
+    0,
+  )
+  const loadedBytes = tracks.reduce((sum, track) => {
+    if (cached[track.id]) return sum + (cached[track.id].size || 0)
+    const task = tasks[track.id]
+    if (task && (task.state === 'downloading' || task.state === 'queued')) {
+      return sum + (task.loaded || 0)
+    }
+    return sum
+  }, 0)
+  const progressPercent =
+    totalBytes > 0 ? Math.min(100, Math.round((loadedBytes / totalBytes) * 100)) : 0
+
+  const handleRemoveAlbum = () => {
+    if (window.confirm(`Remove all offline downloads for “${album.title}”?`)) {
+      deleteAlbum(album.title)
+    }
+  }
+
+  const handleCancelAlbum = () => {
+    activeTasks.forEach((track) => cancelDownload(track.id))
+  }
+
   return (
     <div className="max-w-7xl mx-auto px-4 py-4 sm:py-8">
       <Link to={withTestAlbums('/', showTestAlbums)} className="inline-flex items-center gap-2 text-soundcloud-orange hover:text-soundcloud-orange-dark mb-4 sm:mb-8">
@@ -110,6 +165,81 @@ const Album = () => {
 
           <div className="text-xs sm:text-sm text-gray-500 mt-1">
             {tracks.length} track{tracks.length !== 1 ? 's' : ''}
+          </div>
+
+          <div className="mt-4 flex flex-col items-center gap-2 sm:items-start">
+            <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+              {allCached ? (
+                <>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-300 sm:text-sm">
+                    <CheckCircle2 size={15} />
+                    Downloaded
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleRemoveAlbum}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-soundcloud-gray-medium px-3 py-1.5 text-xs text-gray-300 transition-colors hover:border-red-500/50 hover:text-red-300 sm:text-sm"
+                  >
+                    <Trash2 size={14} />
+                    Remove download
+                  </button>
+                </>
+              ) : isDownloading ? (
+                <>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-soundcloud-orange/15 px-3 py-1.5 text-xs font-medium text-soundcloud-orange sm:text-sm">
+                    <Loader2 size={14} className="animate-spin" />
+                    Downloading {cachedCount}/{tracks.length}
+                    {totalBytes > 0 ? ` · ${progressPercent}%` : ''}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleCancelAlbum}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-soundcloud-gray-medium px-3 py-1.5 text-xs text-gray-300 transition-colors hover:text-white sm:text-sm"
+                  >
+                    <X size={14} />
+                    Cancel
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => downloadAlbum(tracks)}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-soundcloud-orange px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-soundcloud-orange-dark sm:text-sm"
+                >
+                  <Download size={15} />
+                  {cachedCount > 0
+                    ? `Download remaining (${tracks.length - cachedCount})`
+                    : 'Download album'}
+                  {remainingSize > 0 && (
+                    <span className="font-normal opacity-80">
+                      · {formatBytes(remainingSize)}
+                    </span>
+                  )}
+                </button>
+              )}
+            </div>
+
+            {isDownloading && totalBytes > 0 && (
+              <div className="h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-soundcloud-gray-medium">
+                <div
+                  className="h-full rounded-full bg-soundcloud-orange transition-all"
+                  style={{ width: `${progressPercent}%` }}
+                />
+              </div>
+            )}
+
+            {!isDownloading && errorTasks.length > 0 && (
+              <p className="text-xs text-red-400">
+                {errorTasks.length} song{errorTasks.length !== 1 ? 's' : ''} failed to
+                download.{' '}
+                <Link
+                  to="/downloads"
+                  className="underline hover:text-red-300"
+                >
+                  View downloads
+                </Link>
+              </p>
+            )}
           </div>
         </div>
       </div>

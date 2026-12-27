@@ -21,6 +21,8 @@ To host my music, I built a React-based music streaming platform. It features a 
 - ⚡ **Fast loading** with pre-generated waveforms
 - 🎼 **Album organization** with automatic metadata extraction
 - 🔊 **Playlist support** with continuous playback
+- 🔎 **Loose song title search** (any part of the title, any word order)
+- 📥 **Offline downloads** for songs and albums with auto-cache, progress indicators and storage management (IndexedDB + service worker, works on iOS/Android browsers)
 - ⌨️ **Keyboard shortcuts** for playback control
 
 ## 🏗️ Architecture

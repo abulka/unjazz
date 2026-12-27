@@ -16,6 +16,8 @@ const About = () => {
           <h2 className="text-2xl font-semibold mb-4">Features</h2>
           <ul className="list-disc list-inside text-gray-300 space-y-2">
             <li>High-quality audio streaming</li>
+            <li>Loose song title search</li>
+            <li>Download songs and albums for offline listening</li>
             <li>Visual waveform displays</li>
             <li>Continuous playback with playlist support</li>
             <li>Media controls integration (lock screen, keyboard shortcuts)</li>
@@ -32,6 +34,7 @@ const About = () => {
             <li>React for UI components</li>
             <li>Howler.js for audio playback</li>
             <li>Tailwind CSS for styling</li>
+            <li>IndexedDB and a service worker for offline listening</li>
             <li>Hosted on GitHub Pages</li>
           </ul>
         </section>

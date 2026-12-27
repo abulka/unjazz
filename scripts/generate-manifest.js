@@ -525,6 +525,9 @@ async function generateManifest() {
         const metadata = await extractMetadata(audioPath, albumDir)
         if (!metadata) continue
 
+        // File size is used to estimate album downloads before fetching
+        const audioStat = await fs.stat(audioPath)
+
         // Prefer the track's own embedded cover art, fall back to the album cover
         const embeddedArtworkUrl = await saveTrackArtwork(metadata.picture, expectedArtwork)
         delete metadata.picture
@@ -579,6 +582,7 @@ async function generateManifest() {
         if (soundcloudUrl) usedSoundcloudLinks.add(soundcloudKey)
         const track = {
           ...metadata,
+          size: audioStat.size,
           url: wrapWithCorsProxy(audioUrl),
           artwork: embeddedArtworkUrl || wrapWithCorsProxy(artworkUrl),
           albumArtwork: wrapWithCorsProxy(artworkUrl),

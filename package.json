@@ -5,8 +5,8 @@
   "scripts": {
     "dev": "vite",
     "dev:host": "vite --host",
-    "build": "vite build && npm run postbuild",
-    "postbuild": "cp dist/index.html dist/404.html",
+    "build": "vite build",
+    "postbuild": "cp dist/index.html dist/404.html && node scripts/build-sw.js",
     "preview": "vite preview",
     "generate": "node scripts/generate-manifest.js",
     "generate:clean": "rm -rf public/metadata/waveforms/*.json && npm run generate",

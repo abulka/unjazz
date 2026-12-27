@@ -1,6 +1,10 @@
+import { Link, useSearchParams } from 'react-router-dom'
 import { Play, Pause, Music, ExternalLink } from 'lucide-react'
 import { usePlayer } from '../context/PlayerContext'
+import { albumIdFromTitle } from '../lib/albums'
+import { testAlbumsEnabled, withTestAlbums } from '../lib/testAlbums'
 import Waveform from './Waveform'
+import CacheButton from './CacheButton'
 
 const formatTime = (seconds) => {
   if (!seconds || isNaN(seconds)) return '0:00'
@@ -9,7 +13,7 @@ const formatTime = (seconds) => {
   return `${mins}:${secs.toString().padStart(2, '0')}`
 }
 
-const TrackItem = ({ track, playlist, waveformData, showAlbum = false }) => {
+const TrackItem = ({ track, playlist, waveformData, showAlbum = false, showTestAlbums = false }) => {
   const { currentTrack, isPlaying, playTrack, togglePlay, progress, duration, seek } = usePlayer()
   const isCurrentTrack = currentTrack?.id === track.id
 
@@ -73,12 +77,27 @@ const TrackItem = ({ track, playlist, waveformData, showAlbum = false }) => {
                 )}
               </div>
               <p className="text-[10px] sm:text-xs text-gray-400 truncate">
-                {track.artist}{showAlbum && track.album ? ` · ${track.album}` : ''}
+                {track.artist}
+                {showAlbum && track.album ? (
+                  <>
+                    {' · '}
+                    <Link
+                      to={withTestAlbums(`/album/${albumIdFromTitle(track.album)}`, showTestAlbums)}
+                      onClick={(e) => e.stopPropagation()}
+                      className="hover:text-soundcloud-orange transition-colors"
+                    >
+                      {track.album}
+                    </Link>
+                  </>
+                ) : null}
               </p>
             </div>
-            <span className="text-[10px] sm:text-xs text-gray-400 ml-2 flex-shrink-0">
-              {formatTime(track.duration)}
-            </span>
+            <div className="ml-2 flex flex-shrink-0 items-center gap-1 sm:gap-2">
+              <span className="text-[10px] sm:text-xs text-gray-400">
+                {formatTime(track.duration)}
+              </span>
+              <CacheButton track={track} />
+            </div>
           </div>
 
           {/* Waveform */}
@@ -116,6 +135,9 @@ const TrackItem = ({ track, playlist, waveformData, showAlbum = false }) => {
 }
 
 const TrackList = ({ tracks, waveforms = {}, showAlbum = false }) => {
+  const [searchParams] = useSearchParams()
+  const showTestAlbums = testAlbumsEnabled(searchParams.toString())
+
   if (!tracks || tracks.length === 0) {
     return (
       <div className="text-center py-12 text-gray-400">
@@ -133,6 +155,7 @@ const TrackList = ({ tracks, waveforms = {}, showAlbum = false }) => {
           playlist={tracks}
           waveformData={waveforms[track.id]}
           showAlbum={showAlbum}
+          showTestAlbums={showTestAlbums}
         />
       ))}
     </div>
