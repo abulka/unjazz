@@ -80,9 +80,6 @@ const TrackItem = ({ track, playlist, waveformData, showAlbum = false, showTestA
               </p>
             </div>
             <div className="ml-2 flex flex-shrink-0 items-center gap-1 sm:gap-2">
-              <span className="text-[10px] sm:text-xs text-gray-400">
-                {formatTime(track.duration)}
-              </span>
               {track.soundcloudUrl && (
                 <a
                   href={track.soundcloudUrl}
@@ -97,6 +94,9 @@ const TrackItem = ({ track, playlist, waveformData, showAlbum = false, showTestA
                   <ExternalLink size={10} aria-hidden="true" />
                 </a>
               )}
+              <span className="w-8 text-right text-[10px] tabular-nums text-gray-400 sm:w-9 sm:text-xs">
+                {formatTime(track.duration)}
+              </span>
               <CacheButton track={track} />
             </div>
           </div>
