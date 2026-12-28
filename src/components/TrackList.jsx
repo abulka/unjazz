@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from 'react-router-dom'
-import { Play, Pause, Music, ExternalLink } from 'lucide-react'
+import { Play, Pause, Music } from 'lucide-react'
 import { usePlayer } from '../context/PlayerContext'
 import { albumIdFromTitle } from '../lib/albums'
 import { testAlbumsEnabled, withTestAlbums } from '../lib/testAlbums'
@@ -69,10 +69,10 @@ const TrackItem = ({ track, playlist, waveformData, showAlbum = false, showTestA
                     rel="noreferrer"
                     onClick={(e) => e.stopPropagation()}
                     title="Also available on SoundCloud (opens in a new tab)"
-                    className="inline-flex flex-shrink-0 items-center gap-1 rounded-full border border-soundcloud-orange/50 bg-soundcloud-orange/10 px-2 py-0.5 text-[10px] font-medium text-soundcloud-orange hover:bg-soundcloud-orange/20 transition-colors"
+                    aria-label={`Also available on SoundCloud: ${track.title} (opens in a new tab)`}
+                    className="inline-flex h-4 flex-shrink-0 items-center justify-center rounded border border-soundcloud-orange/25 px-1 text-[8px] font-semibold uppercase leading-none tracking-wide text-soundcloud-orange/55 transition-colors hover:border-soundcloud-orange/60 hover:bg-soundcloud-orange/10 hover:text-soundcloud-orange"
                   >
-                    <span className="hidden sm:inline">Also on </span>SoundCloud
-                    <ExternalLink size={9} />
+                    SC
                   </a>
                 )}
               </div>
