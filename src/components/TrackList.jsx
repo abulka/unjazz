@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from 'react-router-dom'
-import { Play, Pause, Music } from 'lucide-react'
+import { Play, Pause, Music, ExternalLink } from 'lucide-react'
 import { usePlayer } from '../context/PlayerContext'
 import { albumIdFromTitle } from '../lib/albums'
 import { testAlbumsEnabled, withTestAlbums } from '../lib/testAlbums'
@@ -62,19 +62,6 @@ const TrackItem = ({ track, playlist, waveformData, showAlbum = false, showTestA
                 }`}>
                   {track.title}
                 </h4>
-                {track.soundcloudUrl && (
-                  <a
-                    href={track.soundcloudUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    onClick={(e) => e.stopPropagation()}
-                    title="Also available on SoundCloud (opens in a new tab)"
-                    aria-label={`Also available on SoundCloud: ${track.title} (opens in a new tab)`}
-                    className="inline-flex h-4 flex-shrink-0 items-center justify-center rounded border border-soundcloud-orange/25 px-1 text-[8px] font-semibold uppercase leading-none tracking-wide text-soundcloud-orange/55 transition-colors hover:border-soundcloud-orange/60 hover:bg-soundcloud-orange/10 hover:text-soundcloud-orange"
-                  >
-                    SC
-                  </a>
-                )}
               </div>
               <p className="text-[10px] sm:text-xs text-gray-400 truncate">
                 {track.artist}
@@ -96,6 +83,20 @@ const TrackItem = ({ track, playlist, waveformData, showAlbum = false, showTestA
               <span className="text-[10px] sm:text-xs text-gray-400">
                 {formatTime(track.duration)}
               </span>
+              {track.soundcloudUrl && (
+                <a
+                  href={track.soundcloudUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  title="Also available on SoundCloud (opens in a new tab)"
+                  aria-label={`Also available on SoundCloud: ${track.title} (opens in a new tab)`}
+                  className="inline-flex h-4 items-center gap-0.5 rounded border border-soundcloud-orange/60 bg-soundcloud-orange/10 px-1 text-[9px] font-semibold uppercase leading-none tracking-wide text-soundcloud-orange transition-colors hover:border-soundcloud-orange hover:bg-soundcloud-orange/25 sm:h-5 sm:px-1.5 sm:text-[10px]"
+                >
+                  SC
+                  <ExternalLink size={10} aria-hidden="true" />
+                </a>
+              )}
               <CacheButton track={track} />
             </div>
           </div>
