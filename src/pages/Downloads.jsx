@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
   AlertCircle,
@@ -14,6 +14,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react'
+import CacheButton from '../components/CacheButton'
 import { useOffline } from '../context/OfflineContext'
 import { usePlayer } from '../context/PlayerContext'
 import {
@@ -45,9 +46,42 @@ const Downloads = () => {
   const [searchParams] = useSearchParams()
   const showTestAlbums = testAlbumsEnabled(searchParams.toString())
   const [requestingPersistence, setRequestingPersistence] = useState(false)
+  const [allTracks, setAllTracks] = useState([])
+
+  useEffect(() => {
+    let alive = true
+    fetch('/unjazz/metadata/tracks.json')
+      .then((res) => res.json())
+      .then((data) => {
+        if (alive) setAllTracks(data.tracks || [])
+      })
+      .catch((error) => {
+        console.warn('Could not load album track lists for downloads:', error)
+      })
+    return () => {
+      alive = false
+    }
+  }, [])
 
   const canRequestPersistence =
     typeof navigator !== 'undefined' && Boolean(navigator.storage?.persist)
+
+  const tracksByAlbum = useMemo(() => {
+    const map = new Map()
+    for (const track of allTracks) {
+      const album = track.album || 'Unknown album'
+      if (!map.has(album)) map.set(album, [])
+      map.get(album).push(track)
+    }
+    for (const list of map.values()) {
+      list.sort(
+        (a, b) =>
+          (a.trackNumber || 0) - (b.trackNumber || 0) ||
+          (a.filename || '').localeCompare(b.filename || ''),
+      )
+    }
+    return map
+  }, [allTracks])
 
   const groups = useMemo(() => {
     const albumMap = new Map()
@@ -68,16 +102,29 @@ const Downloads = () => {
       group.size += Number(meta.size) || 0
     }
     return Array.from(albumMap.values())
-      .map((group) => ({
-        ...group,
-        tracks: group.tracks.sort(
+      .map((group) => {
+        const sortedTracks = [...group.tracks].sort(
           (a, b) =>
             (a.trackNumber || 0) - (b.trackNumber || 0) ||
             (a.title || '').localeCompare(b.title || ''),
-        ),
-      }))
+        )
+        const downloadedIds = new Set(sortedTracks.map((track) => track.id))
+        const albumTracks = tracksByAlbum.get(group.album) || []
+        const remainingTracks = albumTracks.filter(
+          (track) => !downloadedIds.has(track.id),
+        )
+        return {
+          ...group,
+          tracks: sortedTracks,
+          remainingTracks,
+          totalCount:
+            albumTracks.length > 0
+              ? albumTracks.length
+              : sortedTracks.length,
+        }
+      })
       .sort((a, b) => a.album.localeCompare(b.album))
-  }, [cached])
+  }, [cached, tracksByAlbum])
 
   const taskEntries = Object.entries(tasks)
   const downloadingTasks = taskEntries.filter(([, task]) =>
@@ -93,14 +140,19 @@ const Downloads = () => {
     }
   }
 
+  const handlePlayAlbum = (tracks) => {
+    if (tracks.length === 0) return
+    playTrack(tracks[0], tracks)
+  }
+
   const handleDeleteTrack = (track) => {
-    if (window.confirm(`Remove the offline download of “${track.title}”?`)) {
+    if (window.confirm(`Delete the download of “${track.title}”?`)) {
       deleteTrack(track.id)
     }
   }
 
   const handleDeleteAlbum = (album) => {
-    if (window.confirm(`Remove all offline downloads from “${album}”?`)) {
+    if (window.confirm(`Delete all downloads from “${album}”?`)) {
       deleteAlbum(album)
     }
   }
@@ -108,7 +160,7 @@ const Downloads = () => {
   const handleClearAll = () => {
     if (
       window.confirm(
-        'Remove all downloaded songs from this browser? This cannot be undone.',
+        'Delete all downloaded songs from this browser? This cannot be undone.',
       )
     ) {
       clearAll()
@@ -405,6 +457,9 @@ const Downloads = () => {
                     </div>
                   )}
                   <div className="min-w-0 flex-1">
+                    <div className="text-[10px] font-semibold uppercase tracking-wider text-gray-500">
+                      Album
+                    </div>
                     <Link
                       to={withTestAlbums(
                         `/album/${albumIdFromTitle(group.album)}`,
@@ -414,21 +469,49 @@ const Downloads = () => {
                     >
                       {group.album}
                     </Link>
-                    <div className="truncate text-xs text-gray-500">
-                      {group.artist}
-                      {group.artist ? ' · ' : ''}
-                      {group.tracks.length} track{group.tracks.length !== 1 ? 's' : ''} ·{' '}
+                    {group.artist && (
+                      <div className="truncate text-xs text-gray-500">
+                        {group.artist}
+                      </div>
+                    )}
+                    <div className="text-xs text-gray-500">
+                      {group.tracks.length} of {group.totalCount} track
+                      {group.totalCount !== 1 ? 's' : ''} downloaded ·{' '}
                       {formatBytes(group.size)}
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteAlbum(group.album)}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-soundcloud-gray-medium px-2.5 py-1 text-xs text-gray-300 transition-colors hover:border-red-500/50 hover:text-red-300"
-                  >
-                    <Trash2 size={13} />
-                    Remove
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handlePlayAlbum(group.tracks)}
+                      aria-label={
+                        group.remainingTracks.length === 0
+                          ? `Play ${group.album}`
+                          : `Play downloaded tracks from ${group.album}`
+                      }
+                      title={
+                        group.remainingTracks.length === 0
+                          ? 'Play album'
+                          : 'Play downloaded tracks'
+                      }
+                      className="inline-flex items-center gap-1.5 rounded-full bg-soundcloud-orange px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-soundcloud-orange-dark"
+                    >
+                      <Play size={13} fill="white" />
+                      {group.remainingTracks.length === 0
+                        ? 'Play album'
+                        : 'Play downloaded'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteAlbum(group.album)}
+                      aria-label={`Delete all downloads from ${group.album}`}
+                      title="Delete all downloads from this album"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-soundcloud-gray-medium px-3 py-1.5 text-xs text-gray-300 transition-colors hover:border-red-500/50 hover:text-red-300"
+                    >
+                      <Trash2 size={13} />
+                      Remove album downloads
+                    </button>
+                  </div>
                 </div>
 
                 <div className="divide-y divide-soundcloud-gray-medium/40">
@@ -477,15 +560,53 @@ const Downloads = () => {
                           type="button"
                           onClick={() => handleDeleteTrack(track)}
                           aria-label={`Delete download of ${track.title}`}
-                          title="Delete download"
-                          className="flex-shrink-0 rounded-md p-1.5 text-gray-400 transition-colors hover:bg-white/10 hover:text-red-300"
+                          title="Delete this track's download"
+                          className="inline-flex flex-shrink-0 items-center gap-1.5 rounded-md px-2 py-1.5 text-xs text-gray-400 transition-colors hover:bg-white/10 hover:text-red-300"
                         >
-                          <Trash2 size={16} />
+                          <Trash2 size={15} />
+                          <span className="hidden sm:inline">Delete</span>
                         </button>
                       </div>
                     )
                   })}
                 </div>
+
+                {group.remainingTracks.length > 0 && (
+                  <div className="border-t border-soundcloud-gray-medium/40 bg-black/10">
+                    <div className="px-3 pb-1 pt-2.5 text-[10px] font-semibold uppercase tracking-wider text-gray-500 sm:px-4">
+                      Not downloaded ({group.remainingTracks.length})
+                    </div>
+                    {group.remainingTracks.map((track) => (
+                      <div
+                        key={track.id}
+                        className="flex items-center gap-3 px-3 py-2 sm:px-4"
+                      >
+                        <div
+                          className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border border-soundcloud-gray-medium text-gray-600"
+                          title="Not downloaded"
+                        >
+                          <Music size={12} />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="truncate text-sm text-gray-300">
+                            {track.title}
+                          </div>
+                          <div className="truncate text-xs text-gray-500">
+                            {track.artist}
+                            {track.duration
+                              ? ` · ${formatDuration(track.duration)}`
+                              : ''}{' '}
+                            · Not downloaded
+                          </div>
+                        </div>
+                        <span className="hidden flex-shrink-0 text-xs tabular-nums text-gray-500 sm:block">
+                          {track.size ? formatBytes(track.size) : ''}
+                        </span>
+                        <CacheButton track={track} />
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             ))}
           </div>

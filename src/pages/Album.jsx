@@ -120,7 +120,7 @@ const Album = () => {
     totalBytes > 0 ? Math.min(100, Math.round((loadedBytes / totalBytes) * 100)) : 0
 
   const handleRemoveAlbum = () => {
-    if (window.confirm(`Remove all offline downloads for “${album.title}”?`)) {
+    if (window.confirm(`Delete all offline downloads from “${album.title}”?`)) {
       deleteAlbum(album.title)
     }
   }
@@ -181,7 +181,7 @@ const Album = () => {
                     className="inline-flex items-center gap-1.5 rounded-full border border-soundcloud-gray-medium px-3 py-1.5 text-xs text-gray-300 transition-colors hover:border-red-500/50 hover:text-red-300 sm:text-sm"
                   >
                     <Trash2 size={14} />
-                    Remove download
+                    Remove album downloads
                   </button>
                 </>
               ) : isDownloading ? (

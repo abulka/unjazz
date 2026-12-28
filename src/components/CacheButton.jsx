@@ -18,7 +18,7 @@ const CacheButton = ({ track, size = 16, className = '' }) => {
     event.stopPropagation()
 
     if (meta) {
-      if (window.confirm(`Remove the offline download of “${track.title}”?`)) {
+      if (window.confirm(`Delete the offline download of “${track.title}”?`)) {
         deleteTrack(track.id)
       }
       return
@@ -37,8 +37,8 @@ const CacheButton = ({ track, size = 16, className = '' }) => {
   let icon
 
   if (meta) {
-    title = 'Downloaded for offline listening — click to remove'
-    label = `Remove offline download of ${track.title}`
+    title = 'Downloaded for offline listening — click to delete this download'
+    label = `Delete download of ${track.title}`
     icon = <CheckCircle2 size={size} className="text-emerald-400" />
   } else if (task?.state === 'downloading' || task?.state === 'queued') {
     const percentText = progressPercent !== null ? ` ${progressPercent}%` : ''
