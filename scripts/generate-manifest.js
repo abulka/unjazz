@@ -311,6 +311,30 @@ async function uploadToGitHubRelease(filePath, fileName, release) {
 }
 
 /**
+ * Pick a human-readable album description from embedded comments.
+ * Skips iTunes comments and machine-generated Suno tags like
+ * "made with suno; created=...; id=...".
+ */
+function pickAlbumDescription(comments = []) {
+  for (const comment of comments) {
+    if (!comment) continue
+    const text = comment.text || comment
+    if (typeof text !== 'string') continue
+    const trimmed = text.trim()
+    if (!trimmed) continue
+    if (comment.descriptor?.startsWith?.('iTun')) continue
+    if (/^made with suno\b/i.test(trimmed)) continue
+    return trimmed
+  }
+  return ''
+}
+
+async function hashFile(filePath) {
+  const content = await fs.readFile(filePath)
+  return crypto.createHash('sha256').update(content).digest('hex').slice(0, 16)
+}
+
+/**
  * Extract metadata from MP3 file
  */
 async function extractMetadata(filePath, albumName) {
@@ -324,14 +348,7 @@ async function extractMetadata(filePath, albumName) {
       title: metadata.common.title || fileName.replace(/\.[^/.]+$/, ''),
       artist: metadata.common.artist || 'Unknown Artist',
       album: metadata.common.album || albumName,
-      albumDescription: (() => {
-        const comment = metadata.common.comment?.[0]
-        if (!comment) return ''
-        const text = comment.text || comment
-        if (typeof text !== 'string') return ''
-        if (comment.descriptor?.startsWith?.('iTun')) return ''
-        return text
-      })(),
+      albumDescription: pickAlbumDescription(metadata.common.comment),
       duration: metadata.format.duration || 0,
       filename: fileName,
       format: path.extname(fileName).slice(1).toLowerCase(),
@@ -459,10 +476,11 @@ async function generateManifest() {
   const skippedFiles = []
   const soundcloudLinks = await loadSoundcloudLinks()
   const usedSoundcloudLinks = new Set()
+  const usedTrackIds = new Set()
 
   try {
     // Read albums directory
-    const albums = await fs.readdir(CONFIG.albumsDir)
+    const albums = (await fs.readdir(CONFIG.albumsDir)).sort()
 
     for (const albumDir of albums) {
       const albumPath = path.join(CONFIG.albumsDir, albumDir)
@@ -472,25 +490,35 @@ async function generateManifest() {
 
       console.log(`📁 Processing album: ${albumDir}`)
 
-      // Find album artwork
-      const files = await fs.readdir(albumPath)
-      const artworkFile = files.find(f => /\.(jpg|jpeg|png|webp)$/i.test(f))
+      // Find album artwork (sorted for determinism; prefer cover.* if present)
+      const files = (await fs.readdir(albumPath)).sort()
+      const imageFiles = files.filter(f => /\.(jpg|jpeg|png|webp)$/i.test(f))
+      const artworkFile = imageFiles.find(f => /^cover\./i.test(f)) || imageFiles[0]
       let artworkUrl = null
 
       if (artworkFile) {
+        const artworkPath = path.join(albumPath, artworkFile)
         const artworkAssetName = `${albumDir}-${artworkFile}`
         const normalizedAssetName = normalizeAssetName(artworkAssetName)
         expectedAssets.add(normalizedAssetName)
         
         if (CONFIG.useGithubReleases) {
           const existingAsset = existingAssets.find(a => normalizeAssetName(a.name) === normalizedAssetName)
-          if (existingAsset) {
+          const artworkStat = await fs.stat(artworkPath)
+          if (existingAsset && existingAsset.size === artworkStat.size) {
             console.log(`   ✓ Artwork already uploaded: ${artworkFile}`)
             artworkUrl = existingAsset.browser_download_url
           } else {
-            console.log(`   ⬆️  Uploading artwork: ${artworkFile}`)
+            if (existingAsset) {
+              console.log(`   ♻️  Replacing changed artwork: ${artworkFile}`)
+              const deleted = await deleteReleaseAsset(existingAsset.id)
+              if (!deleted) throw new Error(`Failed to replace release asset ${existingAsset.name}`)
+              existingAssets = existingAssets.filter(a => a.id !== existingAsset.id)
+            } else {
+              console.log(`   ⬆️  Uploading artwork: ${artworkFile}`)
+            }
             artworkUrl = await uploadToGitHubRelease(
-              path.join(albumPath, artworkFile),
+              artworkPath,
               artworkAssetName,
               release
             )
@@ -503,8 +531,23 @@ async function generateManifest() {
         albumsWithoutArtwork.push(albumDir)
       }
 
+      // Optional per-album description (overrides embedded tags)
+      let albumDescriptionOverride
+      const descriptionFile = files.find(f => /^description\.(txt|md)$/i.test(f))
+      if (descriptionFile) {
+        try {
+          albumDescriptionOverride = (
+            await fs.readFile(path.join(albumPath, descriptionFile), 'utf8')
+          ).trim()
+        } catch (error) {
+          console.warn(`   ⚠️  Could not read ${descriptionFile}: ${error.message}`)
+        }
+      }
+
       // Process supported audio files (mp3, m4a)
-      const audioFiles = files.filter(f => AUDIO_EXTENSIONS.includes(path.extname(f).toLowerCase()))
+      const audioFiles = files
+        .filter(f => AUDIO_EXTENSIONS.includes(path.extname(f).toLowerCase()))
+        .sort()
 
       for (const audioFile of audioFiles) {
         const audioPath = path.join(albumPath, audioFile)
@@ -524,9 +567,31 @@ async function generateManifest() {
         // Extract metadata
         const metadata = await extractMetadata(audioPath, albumDir)
         if (!metadata) continue
+        if (albumDescriptionOverride !== undefined) {
+          metadata.albumDescription = albumDescriptionOverride
+        }
 
-        // File size is used to estimate album downloads before fetching
+        // Track ids are filename-based. If two albums contain the same filename,
+        // disambiguate the later one so downloads and waveforms do not collide.
+        if (usedTrackIds.has(metadata.id)) {
+          const albumSlug = albumDir
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '')
+          let candidate = `${albumSlug}-${metadata.id}`
+          let counter = 2
+          while (usedTrackIds.has(candidate)) {
+            candidate = `${albumSlug}-${counter}-${metadata.id}`
+            counter++
+          }
+          console.warn(`    ⚠️  Duplicate track id "${metadata.id}" — using "${candidate}"`)
+          metadata.id = candidate
+        }
+        usedTrackIds.add(metadata.id)
+
+        // File size and content hash are used for estimates and stale-download detection
         const audioStat = await fs.stat(audioPath)
+        const audioVersion = await hashFile(audioPath)
 
         // Prefer the track's own embedded cover art, fall back to the album cover
         const embeddedArtworkUrl = await saveTrackArtwork(metadata.picture, expectedArtwork)
@@ -539,13 +604,21 @@ async function generateManifest() {
         let audioUrl
 
         if (CONFIG.useGithubReleases) {
-          // Check if already exists (compare normalized names)
+          // Check if already exists (compare normalized names and size so a
+          // replaced file with the same name is re-uploaded)
           const existingAsset = existingAssets.find(a => normalizeAssetName(a.name) === normalizedAudioName)
-          if (existingAsset) {
+          if (existingAsset && existingAsset.size === audioStat.size) {
             console.log(`    ✓ Already uploaded`)
             audioUrl = existingAsset.browser_download_url
           } else {
-            console.log(`    ⬆️  Uploading to GitHub Releases...`)
+            if (existingAsset) {
+              console.log(`    ♻️  Replacing changed audio asset...`)
+              const deleted = await deleteReleaseAsset(existingAsset.id)
+              if (!deleted) throw new Error(`Failed to replace release asset ${existingAsset.name}`)
+              existingAssets = existingAssets.filter(a => a.id !== existingAsset.id)
+            } else {
+              console.log(`    ⬆️  Uploading to GitHub Releases...`)
+            }
             audioUrl = await uploadToGitHubRelease(audioPath, audioAssetName, release)
             if (!audioUrl) {
               // Never write a manifest that quietly omits a track
@@ -583,6 +656,7 @@ async function generateManifest() {
         const track = {
           ...metadata,
           size: audioStat.size,
+          version: audioVersion,
           url: wrapWithCorsProxy(audioUrl),
           artwork: embeddedArtworkUrl || wrapWithCorsProxy(artworkUrl),
           albumArtwork: wrapWithCorsProxy(artworkUrl),

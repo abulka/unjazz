@@ -1,4 +1,4 @@
-import { Download, CheckCircle2, Loader2, AlertCircle } from 'lucide-react'
+import { Download, CheckCircle2, Loader2, AlertCircle, RefreshCw } from 'lucide-react'
 import { useOffline } from '../context/OfflineContext'
 
 const CacheButton = ({ track, size = 16, className = '' }) => {
@@ -7,6 +7,7 @@ const CacheButton = ({ track, size = 16, className = '' }) => {
 
   const meta = cached[track.id]
   const task = tasks[track.id]
+  const isWorking = task?.state === 'downloading' || task?.state === 'queued'
 
   const progressPercent =
     task?.state === 'downloading' && task.total > 0
@@ -17,15 +18,25 @@ const CacheButton = ({ track, size = 16, className = '' }) => {
     event.preventDefault()
     event.stopPropagation()
 
+    if (isWorking) {
+      cancelDownload(track.id)
+      return
+    }
+
+    if (task?.state === 'error') {
+      downloadTrack(track)
+      return
+    }
+
+    if (meta?.stale) {
+      downloadTrack(track)
+      return
+    }
+
     if (meta) {
       if (window.confirm(`Delete the offline download of “${track.title}”?`)) {
         deleteTrack(track.id)
       }
-      return
-    }
-
-    if (task?.state === 'downloading' || task?.state === 'queued') {
-      cancelDownload(track.id)
       return
     }
 
@@ -36,11 +47,7 @@ const CacheButton = ({ track, size = 16, className = '' }) => {
   let label
   let icon
 
-  if (meta) {
-    title = 'Downloaded for offline listening — click to delete this download'
-    label = `Delete download of ${track.title}`
-    icon = <CheckCircle2 size={size} className="text-emerald-400" />
-  } else if (task?.state === 'downloading' || task?.state === 'queued') {
+  if (isWorking) {
     const percentText = progressPercent !== null ? ` ${progressPercent}%` : ''
     title = `Downloading${percentText} — click to cancel`
     label = `Cancel download of ${track.title}`
@@ -56,6 +63,14 @@ const CacheButton = ({ track, size = 16, className = '' }) => {
     title = `${task.error || 'Download failed'} — click to retry`
     label = `Retry download of ${track.title}`
     icon = <AlertCircle size={size} className="text-red-400" />
+  } else if (meta?.stale) {
+    title = 'Update available for this download — click to update'
+    label = `Update download of ${track.title}`
+    icon = <RefreshCw size={size} className="text-amber-400" />
+  } else if (meta) {
+    title = 'Downloaded for offline listening — click to delete this download'
+    label = `Delete download of ${track.title}`
+    icon = <CheckCircle2 size={size} className="text-emerald-400" />
   } else {
     title = 'Download for offline listening'
     label = `Download ${track.title} for offline listening`
@@ -69,7 +84,7 @@ const CacheButton = ({ track, size = 16, className = '' }) => {
       title={title}
       aria-label={label}
       className={`inline-flex flex-shrink-0 items-center justify-center rounded-md p-1.5 transition-colors hover:bg-white/10 ${
-        meta || task?.state === 'downloading' || task?.state === 'error'
+        meta || isWorking || task?.state === 'error'
           ? ''
           : 'text-gray-400 hover:text-soundcloud-orange'
       } ${className}`}

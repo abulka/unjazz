@@ -82,6 +82,17 @@ export const getOfflineMetaMap = async () => {
   })
 }
 
+export const putOfflineMetas = async (metas = []) => {
+  if (metas.length === 0) return
+  const db = await openDb()
+  const tx = db.transaction(META_STORE, 'readwrite')
+  const store = tx.objectStore(META_STORE)
+  for (const meta of metas) {
+    if (meta?.id) store.put(meta)
+  }
+  await transactionDone(tx)
+}
+
 export const getTrackBlob = async (id) => {
   const db = await openDb()
   return new Promise((resolve, reject) => {
@@ -107,7 +118,7 @@ export const saveTrackBlob = async (track, blob) => {
   tx.objectStore(BLOB_STORE).put({ id: track.id, blob: typedBlob, mime })
   tx.objectStore(META_STORE).put(meta)
   await transactionDone(tx)
-  primeTrackObjectUrl(track.id, typedBlob)
+  primeTrackObjectUrl(track.id, typedBlob, { replace: true })
   return meta
 }
 
@@ -150,12 +161,15 @@ export const clearOfflineStore = async () => {
 // the user's click/tap handler (important for iOS Safari audio permissions).
 export const getTrackObjectUrl = (id) => objectUrlCache.get(id) || null
 
-export const primeTrackObjectUrl = (id, blob) => {
+export const primeTrackObjectUrl = (id, blob, { replace = false } = {}) => {
   if (!id || !blob) return null
   const existing = objectUrlCache.get(id)
-  if (existing) return existing
+  if (existing && !replace) return existing
   const url = URL.createObjectURL(blob)
   objectUrlCache.set(id, url)
+  if (existing && existing !== activeObjectUrl) {
+    URL.revokeObjectURL(existing)
+  }
   return url
 }
 

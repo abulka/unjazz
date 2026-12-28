@@ -86,6 +86,7 @@ const Downloads = () => {
   const groups = useMemo(() => {
     const albumMap = new Map()
     for (const [id, meta] of Object.entries(cached)) {
+      if (meta.missing) continue
       const track = { ...(meta.track || {}), id, metaSize: meta.size }
       const album = track.album || 'Unknown album'
       if (!albumMap.has(album)) {
@@ -126,6 +127,19 @@ const Downloads = () => {
       .sort((a, b) => a.album.localeCompare(b.album))
   }, [cached, tracksByAlbum])
 
+  const missingEntries = useMemo(
+    () =>
+      Object.entries(cached)
+        .filter(([, meta]) => meta.missing)
+        .map(([id, meta]) => ({
+          ...(meta.track || {}),
+          id,
+          metaSize: meta.size,
+        }))
+        .sort((a, b) => (a.title || '').localeCompare(b.title || '')),
+    [cached],
+  )
+
   const taskEntries = Object.entries(tasks)
   const downloadingTasks = taskEntries.filter(([, task]) =>
     ['downloading', 'queued'].includes(task.state),
@@ -151,9 +165,9 @@ const Downloads = () => {
     }
   }
 
-  const handleDeleteAlbum = (album) => {
+  const handleDeleteAlbum = (album, trackIds = []) => {
     if (window.confirm(`Delete all downloads from “${album}”?`)) {
-      deleteAlbum(album)
+      deleteAlbum(album, trackIds)
     }
   }
 
@@ -419,7 +433,7 @@ const Downloads = () => {
       <section>
         <h2 className="mb-3 text-lg font-bold sm:text-xl">Downloaded songs</h2>
 
-        {groups.length === 0 ? (
+        {groups.length === 0 && missingEntries.length === 0 ? (
           <div className="rounded-lg bg-soundcloud-gray-dark px-4 py-10 text-center">
             <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-soundcloud-gray-medium text-gray-400">
               <Music size={22} />
@@ -438,6 +452,8 @@ const Downloads = () => {
             </Link>
           </div>
         ) : (
+          <>
+          {groups.length > 0 && (
           <div className="space-y-4">
             {groups.map((group) => (
               <div
@@ -503,7 +519,12 @@ const Downloads = () => {
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleDeleteAlbum(group.album)}
+                      onClick={() =>
+                        handleDeleteAlbum(
+                          group.album,
+                          group.tracks.map((track) => track.id),
+                        )
+                      }
                       aria-label={`Delete all downloads from ${group.album}`}
                       title="Delete all downloads from this album"
                       className="inline-flex items-center gap-1.5 rounded-full border border-soundcloud-gray-medium px-3 py-1.5 text-xs text-gray-300 transition-colors hover:border-red-500/50 hover:text-red-300"
@@ -517,6 +538,7 @@ const Downloads = () => {
                 <div className="divide-y divide-soundcloud-gray-medium/40">
                   {group.tracks.map((track) => {
                     const isCurrent = currentTrack?.id === track.id
+                    const isStale = Boolean(cached[track.id]?.stale)
                     return (
                       <div
                         key={track.id}
@@ -556,6 +578,26 @@ const Downloads = () => {
                         <span className="hidden flex-shrink-0 text-xs tabular-nums text-gray-500 sm:block">
                           {formatBytes(track.metaSize)}
                         </span>
+                        {isStale && (
+                          <>
+                            <span
+                              className="hidden flex-shrink-0 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-medium text-amber-300 sm:inline"
+                              title="The audio file changed since this was downloaded"
+                            >
+                              Update available
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => downloadTrack(track)}
+                              aria-label={`Update download of ${track.title}`}
+                              title="Download the newer version"
+                              className="inline-flex flex-shrink-0 items-center gap-1.5 rounded-md px-2 py-1.5 text-xs text-amber-300 transition-colors hover:bg-white/10"
+                            >
+                              <RefreshCw size={14} />
+                              <span className="hidden sm:inline">Update</span>
+                            </button>
+                          </>
+                        )}
                         <button
                           type="button"
                           onClick={() => handleDeleteTrack(track)}
@@ -610,6 +652,78 @@ const Downloads = () => {
               </div>
             ))}
           </div>
+          )}
+
+          {missingEntries.length > 0 && (
+            <div className={groups.length > 0 ? 'mt-6' : ''}>
+              <h3 className="mb-2 flex items-center gap-2 text-base font-semibold text-gray-200">
+                <AlertCircle size={16} className="text-amber-400" />
+                No longer in library ({missingEntries.length})
+              </h3>
+              <p className="mb-3 text-xs text-gray-500">
+                These downloads are no longer in the music library. You can still
+                play them offline or delete them to free up space.
+              </p>
+              <div className="divide-y divide-soundcloud-gray-medium/40 overflow-hidden rounded-lg bg-soundcloud-gray-dark">
+                {missingEntries.map((track) => {
+                  const isCurrent = currentTrack?.id === track.id
+                  return (
+                    <div
+                      key={track.id}
+                      className="flex items-center gap-3 px-3 py-2.5 sm:px-4"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => handlePlay(track, missingEntries)}
+                        aria-label={
+                          isCurrent && isPlaying
+                            ? `Pause ${track.title}`
+                            : `Play ${track.title}`
+                        }
+                        className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-soundcloud-orange transition-colors hover:bg-soundcloud-orange-dark"
+                      >
+                        {isCurrent && isPlaying ? (
+                          <Pause size={13} fill="white" />
+                        ) : (
+                          <Play size={13} fill="white" />
+                        )}
+                      </button>
+                      <div className="min-w-0 flex-1">
+                        <div
+                          className={`truncate text-sm font-medium ${
+                            isCurrent ? 'text-soundcloud-orange' : ''
+                          }`}
+                        >
+                          {track.title}
+                        </div>
+                        <div className="truncate text-xs text-gray-500">
+                          {track.artist}
+                          {track.duration
+                            ? ` · ${formatDuration(track.duration)}`
+                            : ''}{' '}
+                          · Removed from library
+                        </div>
+                      </div>
+                      <span className="hidden flex-shrink-0 text-xs tabular-nums text-gray-500 sm:block">
+                        {formatBytes(track.metaSize)}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteTrack(track)}
+                        aria-label={`Delete download of ${track.title}`}
+                        title="Delete this track's download"
+                        className="inline-flex flex-shrink-0 items-center gap-1.5 rounded-md px-2 py-1.5 text-xs text-gray-400 transition-colors hover:bg-white/10 hover:text-red-300"
+                      >
+                        <Trash2 size={15} />
+                        <span className="hidden sm:inline">Delete</span>
+                      </button>
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+          )}
+          </>
         )}
       </section>
     </div>

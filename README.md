@@ -191,6 +191,8 @@ The generator reads ID3 tags from MP3 files and creates `tracks.json`:
       "album": "Album Name",
       "albumDescription": "Optional description",
       "duration": 184.5,
+      "size": 4321000,
+      "version": "a1b2c3d4e5f67890",
       "url": "https://github.com/.../releases/download/v1.0/track.mp3",
       "artwork": "/unjazz/metadata/artwork/1a2b3c4d5e6f7890.jpg",
       "albumArtwork": "https://github.com/.../cover.jpg",
@@ -199,6 +201,10 @@ The generator reads ID3 tags from MP3 files and creates `tracks.json`:
   ]
 }
 ```
+
+- `size` and `version` (content hash) are used for download estimates and detecting when a cached offline copy is stale.
+- `albumDescription` ignores machine-generated Suno comments (`made with suno; created=…`). To add a real album description, put a `description.txt` (or `description.md`) file in the album folder; it overrides embedded comments.
+- If an audio or cover file is replaced with the same filename, `npm run generate` detects the size change, replaces the GitHub Release asset, and updates the manifest version.
 
 ## 🛠️ Development
 

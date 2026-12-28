@@ -55,7 +55,8 @@ const Album = () => {
             title: albumTracks[0].album,
             artist: albumTracks[0].artist,
             artwork: albumTracks[0].albumArtwork,
-            description: albumTracks[0].albumDescription
+            description:
+              albumTracks.find((track) => track.albumDescription)?.albumDescription || ''
           })
           setTracks(albumTracks)
           setWaveforms(waveformsData)
@@ -91,7 +92,9 @@ const Album = () => {
     )
   }
 
-  const cachedCount = tracks.filter((track) => cached[track.id]).length
+  const isCurrentDownload = (track) =>
+    Boolean(cached[track.id]) && !cached[track.id].stale
+  const cachedCount = tracks.filter(isCurrentDownload).length
   const allCached = tracks.length > 0 && cachedCount === tracks.length
   const activeTasks = tracks.filter((track) => {
     const task = tasks[track.id]
@@ -100,7 +103,7 @@ const Album = () => {
   const isDownloading = activeTasks.length > 0
   const errorTasks = tracks.filter((track) => tasks[track.id]?.state === 'error')
   const remainingSize = tracks.reduce(
-    (sum, track) => sum + (cached[track.id] ? 0 : Number(track.size) || 0),
+    (sum, track) => sum + (isCurrentDownload(track) ? 0 : Number(track.size) || 0),
     0,
   )
   const totalBytes = tracks.reduce(
@@ -109,7 +112,7 @@ const Album = () => {
     0,
   )
   const loadedBytes = tracks.reduce((sum, track) => {
-    if (cached[track.id]) return sum + (cached[track.id].size || 0)
+    if (isCurrentDownload(track)) return sum + (cached[track.id].size || 0)
     const task = tasks[track.id]
     if (task && (task.state === 'downloading' || task.state === 'queued')) {
       return sum + (task.loaded || 0)
@@ -121,7 +124,7 @@ const Album = () => {
 
   const handleRemoveAlbum = () => {
     if (window.confirm(`Delete all offline downloads from “${album.title}”?`)) {
-      deleteAlbum(album.title)
+      deleteAlbum(album.title, tracks.map((track) => track.id))
     }
   }
 

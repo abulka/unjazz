@@ -17,6 +17,7 @@ import {
   removeTrackBlobs,
   removeTrackObjectUrl,
   saveTrackBlob,
+  putOfflineMetas,
 } from '../lib/offlineStore'
 
 const OfflineContext = createContext(null)
@@ -124,6 +125,77 @@ export const OfflineProvider = ({ children }) => {
       if (!cachedRef.current[id]) removeTrackObjectUrl(id)
     }
   }, [])
+
+  const reconcileMetadata = useCallback(async () => {
+    if (Object.keys(cachedRef.current).length === 0) return
+    try {
+      const response = await fetch('/unjazz/metadata/tracks.json')
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
+      const data = await response.json()
+      const catalog = new Map((data.tracks || []).map((track) => [track.id, track]))
+      const current = cachedRef.current
+      const updates = new Map()
+      const metasToWrite = []
+
+      for (const [id, meta] of Object.entries(current)) {
+        const currentTrack = catalog.get(id)
+        const oldTrack = meta.track || {}
+
+        if (!currentTrack) {
+          if (!meta.missing || meta.stale) {
+            const nextMeta = { ...meta, missing: true, stale: false }
+            updates.set(id, { nextMeta, original: meta })
+            metasToWrite.push(nextMeta)
+          }
+          continue
+        }
+
+        const mergedTrack = { ...oldTrack, ...currentTrack }
+        const stale = Boolean(
+          oldTrack.version &&
+            currentTrack.version &&
+            oldTrack.version !== currentTrack.version,
+        )
+        const trackChanged =
+          JSON.stringify(oldTrack) !== JSON.stringify(mergedTrack)
+
+        if (trackChanged || Boolean(meta.stale) !== stale || meta.missing) {
+          const nextMeta = {
+            ...meta,
+            track: mergedTrack,
+            missing: false,
+            stale,
+          }
+          updates.set(id, { nextMeta, original: meta })
+          metasToWrite.push(nextMeta)
+        }
+      }
+
+      if (metasToWrite.length > 0) {
+        try {
+          await putOfflineMetas(metasToWrite)
+        } catch (error) {
+          console.warn('Could not update download metadata:', error)
+        }
+      }
+
+      if (updates.size > 0 && mountedRef.current) {
+        const latest = cachedRef.current
+        const applied = { ...latest }
+        let changed = false
+        for (const [id, { nextMeta, original }] of updates) {
+          // Only apply if the entry was not deleted or re-downloaded meanwhile
+          if (applied[id] === original) {
+            applied[id] = nextMeta
+            changed = true
+          }
+        }
+        if (changed) applyCached(applied)
+      }
+    } catch (error) {
+      console.warn('Could not reconcile downloads with the library:', error)
+    }
+  }, [applyCached])
 
   const refreshStorageEstimate = useCallback(async () => {
     try {
@@ -284,7 +356,8 @@ export const OfflineProvider = ({ children }) => {
       queueRef.current.length > 0
     ) {
       const job = queueRef.current.shift()
-      if (cachedRef.current[job.track.id]) {
+      const existing = cachedRef.current[job.track.id]
+      if (existing && !existing.stale) {
         pendingRef.current.delete(job.track.id)
         continue
       }
@@ -301,7 +374,8 @@ export const OfflineProvider = ({ children }) => {
     (track, options = {}) => {
       const { auto = false } = options
       if (!track?.id || !track?.url) return
-      if (cachedRef.current[track.id] || pendingRef.current.has(track.id)) return
+      const existing = cachedRef.current[track.id]
+      if ((existing && !existing.stale) || pendingRef.current.has(track.id)) return
       if (auto && !autoCacheRef.current) return
       if (auto && typeof navigator !== 'undefined' && navigator.onLine === false) return
 
@@ -400,9 +474,13 @@ export const OfflineProvider = ({ children }) => {
   )
 
   const deleteAlbum = useCallback(
-    async (albumTitle) => {
+    async (albumTitle, trackIds = []) => {
+      const idSet = new Set(trackIds)
       const ids = Object.entries(cachedRef.current)
-        .filter(([, meta]) => meta.track?.album === albumTitle)
+        .filter(
+          ([id, meta]) =>
+            meta.track?.album === albumTitle || idSet.has(id),
+        )
         .map(([id]) => id)
       if (ids.length === 0) return
 
@@ -457,9 +535,12 @@ export const OfflineProvider = ({ children }) => {
     autoCacheRef.current = autoCache
 
     refreshMeta().then((map) => {
-      if (map && Object.keys(map).length > 0) {
-        requestPersistence()
-        preloadObjectUrls(Object.keys(map))
+      if (map) {
+        if (Object.keys(map).length > 0) {
+          requestPersistence()
+          preloadObjectUrls(Object.keys(map))
+        }
+        reconcileMetadata()
       }
     })
     refreshStorageEstimate()
