@@ -37,6 +37,9 @@ const buildServiceWorker = async () => {
   const files = (await walk(DIST_DIR)).sort()
 
   const hash = crypto.createHash('sha256')
+  // Bump when the service worker logic itself changes so old shell caches
+  // are cleaned up even if no precached asset changed.
+  hash.update('service-worker-logic-v2')
   for (const file of files) {
     hash.update(file)
     hash.update(await fs.readFile(path.join(DIST_DIR, file)))
@@ -117,17 +120,36 @@ self.addEventListener('fetch', (event) => {
   const sameOrigin = url.origin === scope.origin
   const inScope = sameOrigin && url.pathname.startsWith(scope.pathname)
 
-  // App routes: always serve the cached shell (works offline; SW updates handle
-  // new builds). Any navigation request within the app resolves to index.html.
-  // External links and other sites are left to the browser.
+  // App routes: stale-while-revalidate. The cached shell opens instantly and
+  // works offline; the network copy is fetched in the background so the next
+  // launch picks up new deployments even before the service worker updates.
   if (request.mode === 'navigate') {
     if (!inScope) return
     event.respondWith(
-      caches.match(INDEX_URL).then(
-        (cached) =>
-          cached ||
-          fetch(request).catch(() => caches.match(INDEX_URL))
-      )
+      (async () => {
+        const cached = await caches.match(INDEX_URL)
+        const networkPromise = fetch(
+          new Request(INDEX_URL, { cache: 'no-store' })
+        ).then(async (response) => {
+          if (response && response.ok) {
+            const copy = response.clone()
+            const cache = await caches.open(CACHE_NAME)
+            await cache.put(INDEX_URL, copy)
+          }
+          return response
+        })
+
+        if (cached) {
+          event.waitUntil(networkPromise.catch(() => {}))
+          return cached
+        }
+
+        try {
+          return await networkPromise
+        } catch {
+          return Response.error()
+        }
+      })()
     )
     return
   }
@@ -149,8 +171,42 @@ self.addEventListener('fetch', (event) => {
       return
     }
 
-    // Precache-first for shell files and metadata, with runtime caching for
-    // any other same-origin assets fetched by the app.
+    // Metadata JSON is stale-while-revalidate: instant/offline-safe from
+    // cache, refreshed in the background for the next load.
+    const isMetadata =
+      url.pathname.includes('/metadata/') && url.pathname.endsWith('.json')
+    if (isMetadata) {
+      event.respondWith(
+        (async () => {
+          const cached = await caches.match(request)
+          const networkPromise = fetch(
+            new Request(request, { cache: 'no-store' })
+          ).then(async (response) => {
+            if (response && response.ok) {
+              const copy = response.clone()
+              const cache = await caches.open(CACHE_NAME)
+              await cache.put(request, copy)
+            }
+            return response
+          })
+
+          if (cached) {
+            event.waitUntil(networkPromise.catch(() => {}))
+            return cached
+          }
+
+          try {
+            return await networkPromise
+          } catch {
+            return Response.error()
+          }
+        })()
+      )
+      return
+    }
+
+    // Precache-first for shell files, with runtime caching for any other
+    // same-origin assets fetched by the app.
     event.respondWith(
       caches.match(request).then((cached) => {
         if (cached) return cached

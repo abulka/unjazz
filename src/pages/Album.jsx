@@ -8,9 +8,12 @@ import {
   Loader2,
   Trash2,
   X,
+  Play,
+  Pause,
 } from 'lucide-react'
 import TrackList from '../components/TrackList'
 import { useOffline } from '../context/OfflineContext'
+import { usePlayer } from '../context/PlayerContext'
 import { formatBytes } from '../lib/albums'
 import { isTestAlbum, testAlbumsEnabled, withTestAlbums } from '../lib/testAlbums'
 
@@ -29,6 +32,7 @@ const Album = () => {
     cancelDownload,
     deleteAlbum,
   } = useOffline()
+  const { currentTrack, isPlaying, playTrack, togglePlay } = usePlayer()
 
   useEffect(() => {
     // Load tracks and filter by album
@@ -122,6 +126,18 @@ const Album = () => {
   const progressPercent =
     totalBytes > 0 ? Math.min(100, Math.round((loadedBytes / totalBytes) * 100)) : 0
 
+  const isAlbumTrackCurrent = tracks.some((track) => track.id === currentTrack?.id)
+  const isPlayingAlbum = isAlbumTrackCurrent && isPlaying
+
+  const handlePlayAlbum = () => {
+    if (tracks.length === 0) return
+    if (isAlbumTrackCurrent) {
+      togglePlay()
+    } else {
+      playTrack(tracks[0], tracks)
+    }
+  }
+
   const handleRemoveAlbum = () => {
     if (window.confirm(`Delete all offline downloads from “${album.title}”?`)) {
       deleteAlbum(album.title, tracks.map((track) => track.id))
@@ -172,6 +188,20 @@ const Album = () => {
 
           <div className="mt-4 flex flex-col items-center gap-2 sm:items-start">
             <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+              <button
+                type="button"
+                onClick={handlePlayAlbum}
+                aria-label={isPlayingAlbum ? 'Pause album' : 'Play album'}
+                className="inline-flex items-center gap-1.5 rounded-full bg-soundcloud-orange px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-soundcloud-orange-dark sm:text-sm"
+              >
+                {isPlayingAlbum ? (
+                  <Pause size={15} fill="white" />
+                ) : (
+                  <Play size={15} fill="white" />
+                )}
+                {isPlayingAlbum ? 'Pause album' : 'Play album'}
+              </button>
+
               {allCached ? (
                 <>
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-300 sm:text-sm">
@@ -207,7 +237,7 @@ const Album = () => {
                 <button
                   type="button"
                   onClick={() => downloadAlbum(tracks)}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-soundcloud-orange px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-soundcloud-orange-dark sm:text-sm"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-soundcloud-orange/60 bg-transparent px-4 py-2 text-xs font-semibold text-soundcloud-orange transition-colors hover:border-soundcloud-orange hover:bg-soundcloud-orange/10 sm:text-sm"
                 >
                   <Download size={15} />
                   {cachedCount > 0
